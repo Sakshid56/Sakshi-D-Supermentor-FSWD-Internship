@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hero Section – Flexbox</title>
+  <style>
+    /* ── RESET ── */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f0c29;
+      color: #fff;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      display: flex;                  /* flexbox navbar */
+      justify-content: space-between; /* logo left, links right */
+      align-items: center;
+      padding: 16px 60px;
+      background: rgba(255,255,255,0.05);
+    }
+
+    nav .logo {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #a78bfa;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 24px;
+    }
+
+    nav ul li a {
+      text-decoration: none;
+      color: #ccc;
+      font-size: 0.9rem;
+      transition: color 0.2s;
+    }
+
+    nav ul li a:hover { color: #fff; }
+
+    /* ── HERO ── */
+    .hero {
+      display: flex;               /* FLEXBOX HERO */
+      align-items: center;
+      justify-content: space-between;
+      min-height: calc(100vh - 64px);
+      padding: 60px;
+      gap: 40px;
+    }
+
+    /* Left side — text content */
+    .hero-text {
+      flex: 1;               /* takes half the space */
+      max-width: 540px;
+    }
+
+    .hero-text .tag {
+      display: inline-block;
+      background: rgba(167,139,250,0.2);
+      color: #a78bfa;
+      font-size: 0.8rem;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+      letter-spacing: 1px;
+    }
+
+    .hero-text h1 {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 1.2;
+      margin-bottom: 18px;
+    }
+
+    .hero-text h1 span {
+      color: #a78bfa;       /* highlighted word */
+    }
+
+    .hero-text p {
+      font-size: 1.05rem;
+      color: #aaa;
+      margin-bottom: 32px;
+      line-height: 1.8;
+    }
+
+    /* CTA Buttons */
+    .buttons {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: #7c3aed;
+      color: #fff;
+      padding: 12px 28px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: #6d28d9;
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #a78bfa;
+      padding: 12px 28px;
+      border: 2px solid #a78bfa;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-outline:hover {
+      background: #a78bfa;
+      color: #fff;
+    }
+
+    /* Right side — illustration / image */
+    .hero-image {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Placeholder illustration — a glowing circle with text */
+    .hero-image .placeholder {
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #7c3aed 0%, #0f0c29 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 6rem;
+      box-shadow: 0 0 80px rgba(124, 58, 237, 0.4);
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 60px rgba(124,58,237,0.4); }
+      50%       { box-shadow: 0 0 100px rgba(124,58,237,0.7); }
+    }
+
+    /* ── RESPONSIVE: Mobile stacks vertically ── */
+    @media (max-width: 768px) {
+      .hero {
+        flex-direction: column;   /* stack on small screens */
+        text-align: center;
+        padding: 40px 24px;
+      }
+
+      .hero-text { max-width: 100%; }
+
+      .buttons {
+        justify-content: center;
+      }
+
+      nav { padding: 16px 24px; }
+      nav ul { display: none; }  /* hide nav links on mobile */
+
+      .hero-image .placeholder {
+        width: 220px;
+        height: 220px;
+        font-size: 4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="logo">DevPortfolio</div>
+    <ul>
+      <li><a href="#">Home</a></li>
+      <li><a href="#">Projects</a></li>
+      <li><a href="#">About</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO SECTION -->
+  <section class="hero">
+
+    <!-- LEFT: Text -->
+    <div class="hero-text">
+      <span class="tag">👋 Welcome to my portfolio</span>
+      <h1>I Build <span>Beautiful</span> Web Experiences</h1>
+      <p>
+        I'm Sakshi D, a Full-Stack Developer who loves creating responsive,
+        fast, and accessible web applications using React, Node.js, and modern
+        CSS. Let's build something amazing together!
+      </p>
+      <div class="buttons">
+        <button class="btn-primary">View Projects</button>
+        <button class="btn-outline">Download CV</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: Image / Illustration -->
+    <div class="hero-image">
+      <div class="placeholder">💻</div>
+    </div>
+
+  </section>
+
+</body>
+</html>
+

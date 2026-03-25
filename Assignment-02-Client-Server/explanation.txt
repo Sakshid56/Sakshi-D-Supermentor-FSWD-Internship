@@ -1,0 +1,67 @@
+Objective
+Understand and explain the client-server model — the foundation of every web application. Describe step-by-step what happens from the moment you type a URL until you see the page.
+
+Concept Explanation
+Client: Any device (browser, mobile app) that requests a resource.
+
+Server: A computer that listens for requests and sends back responses.
+
+Protocol: HTTP/HTTPS is the language clients and servers use to communicate. HTTPS adds encryption via TLS.
+
+DNS: Translates human-readable domain names (google.com) into IP addresses (142.250.195.46).
+STEP 1 ── You type "https://www.google.com" in the browser and press Enter.
+
+STEP 2 ── DNS Lookup
+          Browser asks DNS server: "What is the IP for google.com?"
+          DNS responds: "142.250.195.46"
+          (Like looking up a phone number in a directory)
+
+STEP 3 ── TCP Handshake
+          Browser connects to the server at that IP on port 443 (HTTPS).
+          This is a 3-step process:
+            Client → SYN   → Server
+            Client ← SYN-ACK ← Server
+            Client → ACK   → Server
+
+STEP 4 ── TLS Handshake (for HTTPS)
+          Server proves its identity via an SSL certificate.
+          Browser and server agree on an encryption key.
+          All further data is encrypted.
+
+STEP 5 ── HTTP GET Request sent by browser:
+          ┌────────────────────────────────────┐
+          │ GET / HTTP/1.1                      │
+          │ Host: www.google.com                │
+          │ User-Agent: Chrome/120              │
+          │ Accept: text/html                   │
+          └────────────────────────────────────┘
+
+STEP 6 ── Server processes the request, fetches data, builds HTML.
+          Sends HTTP Response:
+          ┌────────────────────────────────────┐
+          │ HTTP/1.1 200 OK                    │
+          │ Content-Type: text/html            │
+          │                                    │
+          │ <!DOCTYPE html><html>...          │
+          └────────────────────────────────────┘
+
+STEP 7 ── Browser receives HTML, parses it.
+          Finds <link> and <script> tags → sends more requests for
+          CSS files and JavaScript files.
+
+STEP 8 ── Browser renders the DOM tree + CSSOM tree → Paint → Page visible!
+      
+Key HTTP Status Codes
+
+Code   | Meaning
+───────┼────────────────────────────────────
+200    | OK – Request succeeded
+301    | Moved Permanently – Redirect
+400    | Bad Request – Client error
+401    | Unauthorized – Login required
+403    | Forbidden – Access denied
+404    | Not Found – Page doesn't exist
+500    | Internal Server Error – Server crashed
+      
+Output Description
+This is a theory assignment — the deliverable is the explanation above. For viva: memorise the 8 steps and be able to draw the diagram. Key terms to know: DNS, IP address, TCP, HTTP, HTTPS, TLS, GET/POST, 200/404/500

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Registration Form</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .form-card {
+      background: #fff;
+      padding: 40px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.25);
+    }
+
+    h2 { text-align: center; margin-bottom: 8px; color: #333; }
+    .subtitle { text-align: center; color: #888; font-size: .9rem; margin-bottom: 28px; }
+
+    .form-group {
+      margin-bottom: 18px;
+      position: relative;
+    }
+
+    label {
+      display: block;
+      font-size: .85rem;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: .95rem;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    input:focus { border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,.15); }
+
+    /* Red border on invalid */
+    input.invalid { border-color: #ef4444; }
+    /* Green border on valid */
+    input.valid   { border-color: #22c55e; }
+
+    /* Error message */
+    .error-msg {
+      display: none;
+      color: #ef4444;
+      font-size: .78rem;
+      margin-top: 4px;
+    }
+    .error-msg.show { display: block; }
+
+    /* Password strength bar */
+    .strength-bar {
+      height: 4px;
+      border-radius: 2px;
+      margin-top: 6px;
+      background: #eee;
+      overflow: hidden;
+    }
+    .strength-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width .3s, background .3s;
+      width: 0%;
+    }
+
+    .strength-text {
+      font-size: .75rem;
+      margin-top: 3px;
+      color: #888;
+    }
+
+    /* Submit button */
+    .btn-submit {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .2s, transform .2s;
+      margin-top: 8px;
+    }
+    .btn-submit:hover { opacity: .9; transform: translateY(-1px); }
+
+    .success-msg {
+      display: none;
+      text-align: center;
+      color: #22c55e;
+      font-weight: 600;
+      margin-top: 16px;
+      font-size: .95rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="form-card">
+  <h2>Create Account</h2>
+  <p class="subtitle">Fill in the details below to register</p>
+
+  <form id="regForm" novalidate>
+
+    <!-- Full Name -->
+    <div class="form-group">
+      <label for="name">Full Name</label>
+      <input type="text" id="name" placeholder="Sakshi D"/>
+      <span class="error-msg" id="nameErr">Name must be at least 3 characters.</span>
+    </div>
+
+    <!-- Email -->
+    <div class="form-group">
+      <label for="email">Email Address</label>
+      <input type="email" id="email" placeholder="sakshid@email.com"/>
+      <span class="error-msg" id="emailErr">Enter a valid email (e.g. user@domain.com).</span>
+    </div>
+
+    <!-- Phone -->
+    <div class="form-group">
+      <label for="phone">Phone Number</label>
+      <input type="tel" id="phone" placeholder="+91 98765 43210"/>
+      <span class="error-msg" id="phoneErr">Enter a valid 10-digit phone number.</span>
+    </div>
+
+    <!-- Password -->
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Min 8 chars, 1 uppercase, 1 number"/>
+      <div class="strength-bar"><div class="strength-bar-fill" id="strengthFill"></div></div>
+      <div class="strength-text" id="strengthText"></div>
+      <span class="error-msg" id="passwordErr">Password must be 8+ chars with uppercase & number.</span>
+    </div>
+
+    <!-- Confirm Password -->
+    <div class="form-group">
+      <label for="confirm">Confirm Password</label>
+      <input type="password" id="confirm" placeholder="Re-enter password"/>
+      <span class="error-msg" id="confirmErr">Passwords do not match.</span>
+    </div>
+
+    <button class="btn-submit" type="submit">Register →</button>
+    <div class="success-msg" id="successMsg">🎉 Registration Successful!</div>
+  </form>
+</div>
+
+<script>
+  // ── Utility: show/hide error ──
+  function setError(inputId, errId, show) {
+    const input = document.getElementById(inputId);
+    const err   = document.getElementById(errId);
+    if (show) {
+      input.classList.add('invalid');
+      input.classList.remove('valid');
+      err.classList.add('show');
+    } else {
+      input.classList.remove('invalid');
+      input.classList.add('valid');
+      err.classList.remove('show');
+    }
+    return !show; // return true if no error
+  }
+
+  // ── Individual Validators ──
+
+  function validateName() {
+    const val = document.getElementById('name').value.trim();
+    return setError('name', 'nameErr', val.length < 3);
+  }
+
+  function validateEmail() {
+    const val = document.getElementById('email').value.trim();
+    const re  = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;   // simple email regex
+    return setError('email', 'emailErr', !re.test(val));
+  }
+
+  function validatePhone() {
+    const val = document.getElementById('phone').value.replace(/\D/g, ''); // remove non-digits
+    return setError('phone', 'phoneErr', val.length !== 10);
+  }
+
+  function validatePassword() {
+    const val = document.getElementById('password').value;
+    const strong = /^(?=.*[A-Z])(?=.*\d).{8,}$/; // 8 chars, 1 upper, 1 digit
+    updateStrengthBar(val);
+    return setError('password', 'passwordErr', !strong.test(val));
+  }
+
+  function validateConfirm() {
+    const pw  = document.getElementById('password').value;
+    const con = document.getElementById('confirm').value;
+    return setError('confirm', 'confirmErr', pw !== con);
+  }
+
+  // ── Password Strength Bar ──
+  function updateStrengthBar(pw) {
+    let score = 0;
+    if (pw.length >= 8)          score++;
+    if (/[A-Z]/.test(pw))         score++;
+    if (/[0-9]/.test(pw))         score++;
+    if (/[^A-Za-z0-9]/.test(pw))  score++; // special char
+
+    const fill  = document.getElementById('strengthFill');
+    const label = document.getElementById('strengthText');
+    const colors = ['', '#ef4444', '#f97316', '#eab308', '#22c55e'];
+    const labels = ['', 'Weak', 'Fair', 'Good', 'Strong 💪'];
+
+    fill.style.width      = `${score * 25}%`;
+    fill.style.background = colors[score] || '#eee';
+    label.textContent     = score > 0 ? labels[score] : '';
+  }
+
+  // ── Real-time validation on input ──
+  document.getElementById('name').addEventListener('input',    validateName);
+  document.getElementById('email').addEventListener('input',   validateEmail);
+  document.getElementById('phone').addEventListener('input',   validatePhone);
+  document.getElementById('password').addEventListener('input', validatePassword);
+  document.getElementById('confirm').addEventListener('input', validateConfirm);
+
+  // ── Form Submit ──
+  document.getElementById('regForm').addEventListener('submit', function(e) {
+    e.preventDefault(); // stop page reload
+
+    const isValid =
+      validateName()    &&
+      validateEmail()   &&
+      validatePhone()   &&
+      validatePassword() &&
+      validateConfirm();
+
+    if (isValid) {
+      document.getElementById('successMsg').style.display = 'block';
+      this.reset(); // clear form
+      // Remove all valid classes after reset
+      document.querySelectorAll('input').forEach(i => i.classList.remove('valid'));
+    }
+  });
+</script>
+</body>
+</html>

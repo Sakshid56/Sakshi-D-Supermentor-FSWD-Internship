@@ -1,0 +1,172 @@
+Objective
+Analyse a real-world website (we'll use Amazon) and decompose its UI into a component tree. Then implement a minimal version in React, explaining how large websites are built from small, reusable components.
+
+Amazon Homepage — Component Tree
+
+<App>
+├── <Navbar>
+│   ├── <Logo>
+│   ├── <SearchBar>          ← input + dropdown + search button
+│   ├── <NavAccount>         ← "Hello, Sign in" block
+│   ├── <NavCart>            ← cart icon + count badge
+│   └── <NavLinks>           ← "Today's Deals", "Customer Service"…
+│
+├── <HeroBanner>             ← full-width image carousel
+│
+├── <ProductGrid>
+│   └── <ProductCard> × N    ← repeated card: image, name, price, rating
+│       ├── <ProductImage>
+│       ├── <StarRating>
+│       ├── <ProductTitle>
+│       ├── <PriceDisplay>
+│       └── <AddToCartBtn>
+│
+├── <CategoryRow>            ← horizontal scroll of category icons
+│
+├── <DealsBanner>            ← "Today's Deals" section
+│
+└── <Footer>
+    ├── <FooterLinks>         ← column lists (Get to Know Us, etc.)
+    └── <Copyright>
+React Implementation
+JSX / React
+// ════════════════════════════════════════
+// Amazon-like mini-clone in React
+// Each component = one responsibility
+// ════════════════════════════════════════
+
+// ── Navbar ──────────────────────────────
+function Navbar() {
+  return (
+    <nav style={styles.navbar}>
+      <Logo />
+      <SearchBar />
+      <NavAccount />
+      <NavCart count={3} />
+    </nav>
+  );
+}
+
+function Logo() {
+  return <div style={styles.logo}>🛒 ShopNow</div>;
+}
+
+function SearchBar() {
+  return (
+    <div style={styles.searchBar}>
+      <input type="text" placeholder="Search products..." style={styles.searchInput} />
+      <button style={styles.searchBtn}>🔍</button>
+    </div>
+  );
+}
+
+function NavAccount() {
+  return (
+    <div style={styles.navItem}>
+      <small>Hello, Sign in</small>
+      <strong>Account & Lists</strong>
+    </div>
+  );
+}
+
+function NavCart({ count }) {
+  return (
+    <div style={styles.navItem}>
+      🛒 <span style={styles.cartBadge}>{count}</span> Cart
+    </div>
+  );
+}
+
+// ── Star Rating ─────────────────────────
+// Renders ★ or ☆ based on a 1-5 rating value
+function StarRating({ rating }) {
+  return (
+    <div style={{ color: '#f90', fontSize: '0.9rem' }}>
+      {Array.from({ length: 5 }, (_, i) => (
+        <span key={i}>{i < Math.floor(rating) ? '★' : '☆'}</span>
+      ))}
+      <span style={{ color: '#555', fontSize: '0.75rem' }}> ({rating})
+    </div>
+  );
+}
+
+// ── Product Card ─────────────────────────
+function ProductCard({ product }) {
+  return (
+    <div style={styles.card}>
+      {/* Product image (emoji as placeholder) */}
+      <div style={styles.cardImg}>{product.emoji}</div>
+
+      <div style={styles.cardBody}>
+        <h4 style={styles.cardTitle}>{product.name}</h4>
+        <StarRating rating={product.rating} />
+        <div style={styles.price}>₹{product.price.toLocaleString()}</div>
+        <button style={styles.addBtn}>Add to Cart</button>
+      </div>
+    </div>
+  );
+}
+
+// ── Product Grid ─────────────────────────
+function ProductGrid({ products }) {
+  return (
+    <div>
+      <h2 style={styles.sectionTitle}>Featured Products</h2>
+      <div style={styles.grid}>
+        {/* map() renders one ProductCard per product object */}
+        {products.map(p => <ProductCard key={p.id} product={p} />)}
+      </div>
+    </div>
+  );
+}
+
+// ── Footer ───────────────────────────────
+function Footer() {
+  return (
+    <footer style={styles.footer}>
+      <p>© 2025 ShopNow | Privacy Policy | Terms of Use</p>
+    </footer>
+  );
+}
+
+// ── Root App ─────────────────────────────
+const products = [
+  { id:1, name:"Wireless Headphones", emoji:"🎧", price:2499, rating:4.5 },
+  { id:2, name:"Mechanical Keyboard", emoji:"⌨️", price:3999, rating:4.3 },
+  { id:3, name:"USB-C Hub",           emoji:"🔌", price:1299, rating:4.1 },
+  { id:4, name:"Webcam HD 1080p",     emoji:"📷", price:1799, rating:4.7 },
+];
+
+export default function App() {
+  return (
+    <div>
+      <Navbar />
+      <main style={{ padding: '24px 40px' }}>
+        <ProductGrid products={products} />
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+// ── Inline Styles Object ──────────────────
+const styles = {
+  navbar:      { display:'flex', alignItems:'center', gap:16, background:'#131921', color:'#fff', padding:'10px 20px' },
+  logo:        { fontWeight:700, fontSize:'1.3rem', color:'#f90' },
+  searchBar:   { display:'flex', flex:1, maxWidth:500 },
+  searchInput: { flex:1, padding:'8px 12px', fontSize:'.9rem', border:'none', borderRadius:'4px 0 0 4px' },
+  searchBtn:   { padding:'8px 14px', background:'#f90', border:'none', borderRadius:'0 4px 4px 0', cursor:'pointer' },
+  navItem:     { display:'flex', flexDirection:'column', fontSize:'.8rem', color:'#ccc', cursor:'pointer' },
+  cartBadge:   { color:'#f90', fontWeight:700 },
+  sectionTitle:{ fontSize:'1.3rem', marginBottom:16, color:'#111' },
+  grid:        { display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(200px, 1fr))', gap:16 },
+  card:        { background:'#fff', borderRadius:8, overflow:'hidden', boxShadow:'0 2px 8px rgba(0,0,0,.1)', transition:'transform .2s' },
+  cardImg:     { fontSize:'4rem', textAlign:'center', padding:'20px', background:'#f7f7f7' },
+  cardBody:    { padding:'12px' },
+  cardTitle:   { fontSize:'.92rem', fontWeight:600, marginBottom:6, color:'#111' },
+  price:       { fontSize:'1.1rem', fontWeight:700, color:'#B12704', margin:'8px 0' },
+  addBtn:      { width:'100%', padding:8, background:'#f0c14b', border:'1px solid #a88734', borderRadius:4, cursor:'pointer', fontWeight:600 },
+  footer:      { background:'#232f3e', color:'#ccc', textAlign:'center', padding:'20px', marginTop:40, fontSize:'.85rem' },
+};
+Output Description
+Renders a mini Amazon-clone page: ✓ Dark navbar with logo, search bar, account & cart ✓ Product grid of 4 cards (emoji placeholder images) ✓ Each card has star rating, price in red, "Add to Cart" button ✓ Dark footer with copyright
